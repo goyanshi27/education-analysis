@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>EduPulse India — Education Intelligence</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css"/>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- MESH BACKGROUND -->
+<div class="mesh-bg">
+  <div class="mesh-orb orb1"></div>
+  <div class="mesh-orb orb2"></div>
+  <div class="mesh-orb orb3"></div>
+</div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-ring"></div>
+  <div class="loader-ring r2"></div>
+  <svg class="loader-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+    <path d="M12 3L2 8l10 5 10-5-10-5zM2 16l10 5 10-5M2 12l10 5 10-5"/>
+  </svg>
+  <p class="loader-label">EduPulse India</p>
+  <div class="loader-track"><div class="loader-fill" id="loaderFill"></div></div>
+</div>
+
+<!-- TOP HEADER -->
+<header class="top-header">
+  <div class="header-brand">
+    <div class="brand-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 3L2 8l10 5 10-5-10-5zM2 16l10 5 10-5M2 12l10 5 10-5"/>
+      </svg>
+    </div>
+    <div>
+      <div class="brand-name">EduPulse India</div>
+      <div class="brand-sub">Education Intelligence Platform</div>
+    </div>
+  </div>
+
+  <nav class="tab-nav" id="tabNav">
+    <button class="tab-btn active" data-tab="overview">
+      <i class="fa-solid fa-gauge-high"></i> Overview
+    </button>
+    <button class="tab-btn" data-tab="analytics">
+      <i class="fa-solid fa-chart-column"></i> Analytics
+    </button>
+    <button class="tab-btn" data-tab="statemap">
+      <i class="fa-solid fa-map"></i> State Map
+    </button>
+    <button class="tab-btn" data-tab="insights">
+      <i class="fa-solid fa-robot"></i> AI Insights
+    </button>
+    <button class="tab-btn" data-tab="predict">
+      <i class="fa-solid fa-wand-magic-sparkles"></i> Predict
+    </button>
+  </nav>
+
+  <div class="header-actions">
+    <label class="action-btn" title="Upload CSV">
+      <i class="fa-solid fa-upload"></i>
+      <input type="file" id="csvInput" accept=".csv" hidden/>
+    </label>
+    <button class="action-btn" id="exportBtn" title="Export PDF"><i class="fa-solid fa-file-arrow-down"></i></button>
+    <button class="action-btn" id="themeBtn" title="Toggle Theme"><i class="fa-solid fa-circle-half-stroke" id="themeIcon"></i></button>
+    <div class="live-pill"><span class="live-dot"></span>LIVE</div>
+  </div>
+</header>
+
+<!-- STAT STRIP -->
+<div class="stat-strip" id="statStrip">
+  <div class="strip-item"><span class="strip-val" id="ss-students">—</span><span class="strip-lbl">Total Students</span></div>
+  <div class="strip-sep"></div>
+  <div class="strip-item"><span class="strip-val" id="ss-literacy">—</span><span class="strip-lbl">Avg Literacy</span></div>
+  <div class="strip-sep"></div>
+  <div class="strip-item"><span class="strip-val" id="ss-dropout">—</span><span class="strip-lbl">Dropout Rate</span></div>
+  <div class="strip-sep"></div>
+  <div class="strip-item"><span class="strip-val" id="ss-digital">—</span><span class="strip-lbl">Digital Access</span></div>
+  <div class="strip-sep"></div>
+  <div class="strip-item"><span class="strip-val" id="ss-top">—</span><span class="strip-lbl">Top State</span></div>
+  <div class="strip-sep"></div>
+  <div class="strip-item"><span class="strip-val" id="ss-low">—</span><span class="strip-lbl">Needs Attention</span></div>
+  <div class="strip-sep"></div>
+  <div class="strip-item"><span class="strip-val" id="ss-pass">—</span><span class="strip-lbl">Avg Pass Rate</span></div>
+  <div class="strip-sep"></div>
+  <div class="strip-item"><span class="strip-val" id="ss-growth" style="color:var(--em)">+8.4%</span><span class="strip-lbl">Predicted Growth</span></div>
+</div>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- ══ OVERVIEW TAB ══ -->
+  <div class="tab-panel active" id="tab-overview">
+    <!-- Bento grid -->
+    <div class="bento">
+
+      <!-- Big literacy trend -->
+      <div class="bento-card span2 tall">
+        <div class="card-head">
+          <span class="card-title"><i class="fa-solid fa-chart-line"></i> Literacy Trend 2019–2023</span>
+          <span class="card-tag">Multi-State</span>
+        </div>
+        <div class="chart-box" style="height:260px"><canvas id="literacyLine"></canvas></div>
+      </div>
+
+      <!-- Enrollment donut -->
+      <div class="bento-card">
+        <div class="card-head">
+          <span class="card-title"><i class="fa-solid fa-circle-half-stroke"></i> Education Type</span>
+        </div>
+        <div class="chart-box" style="height:200px"><canvas id="eduDonut"></canvas></div>
+      </div>
+
+      <!-- Top states bar -->
+      <div class="bento-card span2">
+        <div class="card-head">
+          <span class="card-title"><i class="fa-solid fa-ranking-star"></i> Top 10 States by Enrollment</span>
+          <span class="card-tag">2023</span>
+        </div>
+        <div class="chart-box" style="height:220px"><canvas id="enrollBar"></canvas></div>
+      </div>
+
+      <!-- Gender ratio -->
+      <div class="bento-card">
+        <div class="card-head">
+          <span class="card-title"><i class="fa-solid fa-venus-mars"></i> Gender Ratio</span>
+        </div>
+        <div class="chart-box" style="height:200px"><canvas id="genderDonut"></canvas></div>
+      </div>
+
+      <!-- Scatter literacy vs GDP -->
+      <div class="bento-card span2">
+        <div class="card-head">
+          <span class="card-title"><i class="fa-solid fa-circle-dot"></i> Literacy vs GDP Per Capita</span>
+          <span class="card-tag">Scatter</span>
+        </div>
+        <div class="chart-box" style="height:220px"><canvas id="litGdpScatter"></canvas></div>
+      </div>
+
+      <!-- Radar -->
+      <div class="bento-card">
+        <div class="card-head">
+          <span class="card-title"><i class="fa-solid fa-spider"></i> State Radar</span>
+        </div>
+        <div class="chart-box" style="height:200px"><canvas id="stateRadar"></canvas></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ ANALYTICS TAB ══ -->
+  <div class="tab-panel" id="tab-analytics">
+    <!-- Filter row -->
+    <div class="filter-row">
+      <div class="fgroup">
+        <label>Year</label>
+        <select id="fYear" class="fsel">
+          <option value="all">All Years</option>
+          <option value="2023">2023</option>
+          <option value="2022">2022</option>
+          <option value="2021">2021</option>
+          <option value="2020">2020</option>
+          <option value="2019">2019</option>
+        </select>
+      </div>
+      <div class="fgroup">
+        <label>State</label>
+        <select id="fState" class="fsel"><option value="all">All States</option></select>
+      </div>
+      <div class="fgroup">
+        <label>Area</label>
+        <select id="fArea" class="fsel">
+          <option value="all">All</option>
+          <option value="Urban">Urban</option>
+          <option value="Rural">Rural</option>
+        </select>
+      </div>
+      <button class="filter-apply" id="applyBtn"><i class="fa-solid fa-filter"></i> Apply</button>
+      <button class="filter-reset" id="resetBtn"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+    </div>
+
+    <div class="two-col">
+      <div class="panel-card">
+        <div class="card-head"><span class="card-title"><i class="fa-solid fa-chart-bar"></i> Category Comparison</span></div>
+        <div class="chart-box" style="height:300px"><canvas id="catBar"></canvas></div>
+      </div>
+      <div class="panel-card">
+        <div class="card-head"><span class="card-title"><i class="fa-solid fa-chart-column"></i> Exam Score Distribution</span></div>
+        <div class="chart-box" style="height:300px"><canvas id="scoreHist"></canvas></div>
+      </div>
+    </div>
+
+    <div class="panel-card mt16">
+      <div class="card-head"><span class="card-title"><i class="fa-solid fa-table-cells"></i> State × Metric Heatmap</span><span class="card-tag">Intensity</span></div>
+      <div class="heatmap-scroll" id="heatmapBox"></div>
+    </div>
+
+    <div class="two-col mt16">
+      <div class="panel-card">
+        <div class="card-head"><span class="card-title"><i class="fa-solid fa-person-chalkboard"></i> Teacher-Student Ratio</span></div>
+        <div class="chart-box" style="height:260px"><canvas id="teacherBar"></canvas></div>
+      </div>
+      <div class="panel-card">
+        <div class="card-head"><span class="card-title"><i class="fa-solid fa-city"></i> Rural vs Urban Enrollment</span></div>
+        <div class="chart-box" style="height:260px"><canvas id="ruralBar"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ STATE MAP TAB ══ -->
+  <div class="tab-panel" id="tab-statemap">
+    <div class="map-layout">
+      <div class="panel-card map-card">
+        <div class="card-head">
+          <span class="card-title"><i class="fa-solid fa-earth-asia"></i> India Education Map</span>
+          <span class="card-tag">Circle = Enrollment</span>
+        </div>
+        <div id="eduMap" style="height:480px;border-radius:0 0 14px 14px"></div>
+      </div>
+      <div class="panel-card">
+        <div class="card-head"><span class="card-title"><i class="fa-solid fa-table"></i> State Data</span></div>
+        <div class="table-wrap">
+          <table id="stateTable" class="dtable" style="width:100%">
+            <thead><tr>
+              <th>State</th><th>Literacy</th><th>Students</th>
+              <th>Dropout</th><th>Digital</th><th>Pass Rate</th>
+            </tr></thead>
+            <tbody id="stateBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ AI INSIGHTS TAB ══ -->
+  <div class="tab-panel" id="tab-insights">
+    <div class="insights-intro">
+      <div class="ai-badge"><i class="fa-solid fa-robot"></i> AI Analysis Engine</div>
+      <p>Auto-generated intelligence from 140 data points across 28 states and 5 years.</p>
+    </div>
+    <div class="insights-grid" id="insightsGrid"></div>
+  </div>
+
+  <!-- ══ PREDICT TAB ══ -->
+  <div class="tab-panel" id="tab-predict">
+    <div class="predict-hero">
+      <div class="predict-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> ML Forecast Engine</div>
+      <h2>Dropout Risk Prediction 2024–2028</h2>
+      <p>Linear regression applied to 5-year historical trends</p>
+    </div>
+
+    <div class="two-col">
+      <div class="panel-card">
+        <div class="card-head"><span class="card-title"><i class="fa-solid fa-chart-line"></i> Dropout Forecast</span><span class="card-tag">Predicted</span></div>
+        <div class="chart-box" style="height:300px"><canvas id="predLine"></canvas></div>
+      </div>
+      <div class="panel-card">
+        <div class="card-head"><span class="card-title"><i class="fa-solid fa-triangle-exclamation"></i> High-Risk States</span></div>
+        <div class="chart-box" style="height:300px"><canvas id="riskBar"></canvas></div>
+      </div>
+    </div>
+
+    <div class="risk-cards mt16" id="riskCards"></div>
+  </div>
+
+</main>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
